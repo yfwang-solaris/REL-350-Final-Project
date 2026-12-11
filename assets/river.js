@@ -6,7 +6,19 @@
   const mix=(a,b,p)=>a+(b-a)*p;
   const smooth=(a,b,x)=>{const p=clamp((x-a)/(b-a));return p*p*(3-2*p);};
   const wave=(x,y,t)=>.67*Math.cos(y*.009+t*.20+17)+.34*Math.cos(x*.005+y*.006-(t*.20+17)*.67);
-  const root=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const root=document.documentElement, preference=matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced={matches:preference.matches};
+  const lightMode=new URLSearchParams(location.search).get('motion')==='flow';
+  const control=document.createElement('button');
+  control.type='button';control.className='motion-control';
+  $('nav a').before(control);
+  function syncControl(){
+    root.classList.toggle('water-still',reduced.matches);
+    const label=reduced.matches?'Play motion':'Pause motion';
+    control.title=label;control.setAttribute('aria-label',label);
+    control.innerHTML=reduced.matches?'<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3L17 10 5 17Z"/></svg><span>Play</span>':'<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/></svg>';
+  }
+  syncControl();
   const scrollTimeline=CSS.supports('animation-timeline:scroll()');
   const terms=all('.term'),sentence=all('.sentence span'),rail=$('#tray'),earthCopy=$('#ford4 .spread');
   const reflection=$('.reflection em'),scrollCue=$('.cue'),cards=all('.mat img');
@@ -15,7 +27,7 @@
   let previousSentencePhase=null,inscriptionOpacity=-1;
   let canvas=$('#flow'),model,renderer,backend='initializing',errorMessage='';
   const plane=document.querySelector('.river-plane');
-  let paintOrigin=0,lastDom=0,nextWater=0,lastSubmit=0,slowSubmits=0,idleTimer=0;
+  let paintOrigin=0,lastDom=0,nextWater=0,lastSubmit=0,slowSubmits=0;
   let raf=0,t=0,last=0,y=scrollY,inputY=y,scrollSpeed=0;
   let readyCount=0,lastGesture=-Infinity,layoutTimer=0,building=false,deferred=false,layoutSerial=0;
   let screenWidth=innerWidth,screenHeight=innerHeight;
@@ -232,7 +244,7 @@
     if(renderer){
       renderer.layout(renderModel);
     }else{
-      try{renderer=window.RiverGL?.(canvas,renderModel);if(renderer){
+      try{renderer=lightMode?null:window.RiverGL?.(canvas,renderModel);if(renderer){
         backend='webgl2';
         canvas.addEventListener('webglcontextlost',event=>{
           event.preventDefault();if(event.currentTarget!==canvas)return;
@@ -295,11 +307,10 @@
       priorStaticKey=key;
     }
     if(!reduced.matches&&y<model.night[1]+model.night[3]+50){
-      if(backend==='layers'&&!delta&&now-lastGesture>120)idleTimer=setTimeout(wake,1000/24);
-      else wake();
+      wake();
     }
   }
-  function wake(){clearTimeout(idleTimer);if(!raf&&model&&!document.hidden)raf=requestAnimationFrame(compose);}
+  function wake(){if(!raf&&model&&!document.hidden)raf=requestAnimationFrame(compose);}
   function queueLayout(delay=205){
     clearTimeout(layoutTimer);layoutTimer=setTimeout(prepare,Math.max(0,delay));
   }
@@ -339,14 +350,20 @@
   document.addEventListener('pointerleave',()=>{pointer=null;});
   document.addEventListener('visibilitychange',()=>{
     visibilityEpoch++;last=0;lastSubmit=0;slowSubmits=0;inputY=scrollY;y=inputY;scrollSpeed=0;
-    if(document.hidden){clearTimeout(idleTimer);cancelAnimationFrame(raf);raf=0;}else wake();
+    if(document.hidden){cancelAnimationFrame(raf);raf=0;}else wake();
   });
-  reduced.addEventListener('change',()=>{priorStaticKey='';last=0;impulses.length=0;queueLayout(0);wake();});
+  function setStill(value){
+    reduced.matches=value;syncControl();priorStaticKey='';last=0;
+    impulses.length=0;emissions.length=0;previousSentencePhase=null;
+    queueLayout(0);wake();
+  }
+  control.addEventListener('click',()=>setStill(!reduced.matches));
+  preference.addEventListener('change',e=>setStill(e.matches));
   document.addEventListener('focusin',e=>{
     const p=e.target.closest('.copy p,.night-pin p');if(p)revealed.add(p);
   });
   Object.defineProperty(window,'riverDiagnostics',{get:()=>({
-    backend,paintOrigin,layoutCount:readyCount,progress:currentFrame?.finalP||0,clock:t,paused:document.hidden,visibilityEpoch,paintCount,
+    backend,still:reduced.matches,paintOrigin,layoutCount:readyCount,progress:currentFrame?.finalP||0,clock:t,paused:document.hidden,visibilityEpoch,paintCount,
     gpu:renderer?.stats||{},error:errorMessage,finalRect:currentFrame?.final||[],glyphBoxes:currentFrame?.glyphBoxes||[],
     termGuards:currentFrame?.termGuards||[],timeBed:currentFrame?.timeBed||[],dissolveAges:currentFrame?.dissolveAges||[],
     finalGlyphBounds:currentFrame&&model?model.finalGlyphBounds.map(b=>[b[0]+currentFrame.final[0],b[1]+currentFrame.final[1],b[2],b[3]]):[]

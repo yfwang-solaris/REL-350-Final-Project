@@ -113,7 +113,7 @@ window.RiverLayout = (() => {
     const widths=parts.map(word=>context.measureText(word).width);
     const period=widths.reduce((a,b)=>a+b,0),repeats=Math.ceil(w/period)+2;
     const fragments=document.createDocumentFragment(),tokens=[];let x=0;
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&CSS.supports('animation-timeline: view()')){
+    if(!document.documentElement.classList.contains('water-still')&&CSS.supports('animation-timeline: view()')){
       const fontSize=parseFloat(getComputedStyle(el).fontSize),height=el.offsetHeight;
       const cycles=Math.max(1,Math.round(period/w)),freq=cycles*2*Math.PI/period;
       const tile=document.createElement('canvas'),scale=Math.min(1.5,devicePixelRatio,6000/period);

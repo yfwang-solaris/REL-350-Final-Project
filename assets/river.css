@@ -132,7 +132,7 @@ dialog{width:min(90vw,1000px);max-height:calc(var(--vh,1svh) * 92);background:va
 dialog::backdrop{background:#121a27d9}
 dialog button{display:block;margin-left:auto;border:1px solid currentColor;background:none;padding:.2em .8em}
 dialog img{display:block;max-width:100%;max-height:calc(var(--vh,1svh) * 68);margin:15px auto;object-fit:contain}
-@media(min-height:580px) and (prefers-reduced-motion:no-preference){
+@media(min-height:580px){
 .live .underground{padding-bottom:0}
 .live .night-pin{position:sticky;top:0}
 .live #return{min-height:calc(var(--vh,1svh) * 144)}
@@ -186,18 +186,16 @@ h1,.reflection{font-size:clamp(77px,min(17vw,calc(var(--vh,1svh) * 15)),116px)}
 .live .resurface{margin-top:0}
 .live #return{min-height:auto}
 }
-@media(prefers-reduced-motion:reduce){
-*,*:before,*:after{;transition:none!important;scroll-behavior:auto!important}
-.earth-pin,.night-pin{position:relative!important}
-.resurface{margin:0!important}
-.sentence span,.night-pin p{opacity:1!important;transform:none!important}
-}
+.water-still *,.water-still *:before,.water-still *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.water-still .earth-pin,.water-still .night-pin{position:relative!important}
+.water-still .resurface{margin:0!important}
+.water-still .sentence span,.water-still .night-pin p{opacity:1!important;transform:none!important}
 @media(forced-colors:active){
 .term{-webkit-text-fill-color:CanvasText;-webkit-text-stroke:0}
 .pending{color:CanvasText}
 #flow{display:none}
 }
-@media(min-height:580px) and (prefers-reduced-motion:no-preference){
+@media(min-height:580px){
 .live .earth-stage.hold:after{content:"";display:block;height:calc(var(--vh,1svh) * 30)}
 .live .earth-stage.hold .earth-pin{position:sticky;top:0}
 }
@@ -231,9 +229,7 @@ body:after{opacity:.034}
 #ford3 .term{font-size:clamp(110px,22vw,149px)}
 .underground .term{font-size:110px}
 }
-@media(prefers-reduced-motion:reduce){
-#tray.down{transform:none}
-}
+.water-still #tray.down{transform:none}
 @media(max-width:760px){
 .night-water{height:275px}
 .strings{top:112px;height:70px}
@@ -272,7 +268,7 @@ p:focus-within .read-ink{opacity:1!important;transform:none!important}
 .simulated .final-inscription{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cue:after{opacity:.8;transform:translateY(var(--drop,0px))}
 @media(max-width:760px){.dawn-art{inset:auto 0 0;width:100%;height:63%}.quote-ribbon{height:105px}}
-@media(prefers-reduced-motion:reduce){.live #return.hold-night:after{display:none}.live .hold-night .night-pin{position:relative}.read-ink{transform:none!important;opacity:1!important}}
+.water-still.live #return.hold-night:after{display:none}.water-still .read-ink{transform:none!important;opacity:1!important}
 @media(forced-colors:active){.simulated .final-inscription{position:static;width:auto;height:auto;clip-path:none;white-space:normal;color:CanvasText}}
 
 
@@ -319,7 +315,7 @@ body{position:relative}
   .simulated .final-gilt{animation:river-inscription cubic-bezier(.33333,0,.66667,1) both;animation-timeline:scroll(root block);animation-range:var(--foil-start) var(--foil-end)}
   @keyframes earth-reading{from{transform:translateY(0)}to{transform:translateY(var(--pin-lift))}}
   @keyframes river-inscription{from{opacity:0}to{opacity:1}}
-  @media(prefers-reduced-motion:reduce){.simulated .final-gilt{animation:none;opacity:1}}
+  .water-still.simulated .final-gilt{animation:none;opacity:1}
 }
 
 .night-film{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;contain:strict}
@@ -339,3 +335,14 @@ body{position:relative}
 .native-water #tray:before{filter:none;box-shadow:0 0 7px 5px var(--mist);inset:-12px -7px -12px -2px}
 .native-water #tray.dark:before{box-shadow:0 0 7px 5px var(--earth)}
 .region-active{will-change:transform}
+
+.live-fibers{position:absolute;left:0;width:100%;display:block;pointer-events:none;contain:strict}
+.live-fibers.thread,.live-fibers.meeting{z-index:0}
+.live-fibers.dawn{z-index:1}
+.water-still .live-fibers,.native-water .mat .image-wash{display:none}
+.native-water .dawn-art:after{animation:none}
+@media(max-width:390px){nav .imprint{letter-spacing:.065em;gap:.28em}nav a{gap:.4em}}
+.motion-control{display:inline-flex;align-items:center;justify-content:center;gap:.38em;min-width:32px;height:32px;margin:0 1.1em 0 auto;padding:0 .25em;border:0;color:inherit;background:transparent;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.motion-control svg{width:16px;height:16px;fill:currentColor}
+.motion-control:hover{color:var(--gold)}
+@media(max-width:480px){.motion-control{margin-right:.15em}.motion-control span{display:none}.motion-control svg{width:14px}}
