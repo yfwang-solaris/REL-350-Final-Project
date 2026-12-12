@@ -346,3 +346,26 @@ body{position:relative}
 .motion-control svg{width:16px;height:16px;fill:currentColor}
 .motion-control:hover{color:var(--gold)}
 @media(max-width:480px){.motion-control{margin-right:.15em}.motion-control span{display:none}.motion-control svg{width:14px}}
+
+.cited{white-space:nowrap}
+.note-separator{vertical-align:super;font:11px Arial,sans-serif}
+
+/* Break long readings into beats without splitting the continuous reveal. */
+.passage{display:block}
+.passage+.passage{margin-top:.8em}
+#return .passage+.passage{margin-top:.65em}
+@media(min-width:761px){
+  .earth-pin{grid-template-rows:3fr 1fr}
+  .earth-pin .spread{grid-row:1}
+  #ford4 .spread{grid-template-columns:minmax(0,.87fr) minmax(0,1.25fr);column-gap:5vw}
+  #ford4 .term{font-size:clamp(108px,14.3vw,222px)}
+  #return p{width:min(84%,68ch);max-width:68ch}
+  .night-pin{padding-block:calc(var(--vh,1svh) * 4)}
+}
+@media(min-width:1050px) and (max-height:835px){
+  .night-water{height:clamp(185px,calc(var(--vh,1svh) * 29),245px)}
+  .night-pin h2{font-size:clamp(72px,6.7vw,106px)}
+}
+@media(max-width:760px){
+  .earth-pin{padding-bottom:max(78px,calc(var(--vh,1svh) * 10))}
+}
