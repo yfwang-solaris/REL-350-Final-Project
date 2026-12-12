@@ -199,7 +199,7 @@ window.RiverLayout = (() => {
     setInscription(goldRows);
     const glyphs={final:finalGlyph.points,vac:textGlyph($('.term'),termBoxes[0]),titleWords:all('.sentence span').map((e,i)=>textGlyph(e,wordBoxes[i]))};
     const quotes=all('.quote-ribbon').map(e=>prepareQuote(e,w));
-    const obstacles=all('.title h1,.title .label,.subtitle,.question,.term,.copy,.mat,figcaption,blockquote,.identity .label,.night-pin>h2,.night-pin>.label,.night-pin>p,.footgrid').map(el=>{
+    const obstacles=all('.title h1,.title .label,.subtitle,.question,.byline,.term,.copy,.mat,figcaption,blockquote,.identity .label,.night-pin>h2,.night-pin>.label,.night-pin>p,.footgrid').map(el=>{
       const r=natural(el);
       return [r[0]-4,r[1]-5,r[2]+8,r[3]+10];
     });

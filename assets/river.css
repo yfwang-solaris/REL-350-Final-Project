@@ -40,6 +40,8 @@ h1 em,.reflection em{font-weight:300;letter-spacing:-.074em}
 .reflection em{display:block;transform:scaleY(-.64);transform-origin:center 36%;filter:url(#reflection)}
 .subtitle{font:italic 400 clamp(26px,2.15vw,39px)/1.2 var(--serif);margin-top:clamp(26px,calc(var(--vh,1svh) * 5.2),56px)}
 .question{margin-top:.85em;font:400 clamp(15px,1.17vw,19px)/1.5 'Noto Serif',Georgia,serif}
+.byline{width:fit-content;margin-top:clamp(18px,3.4svh,38px);color:#394945;font:400 clamp(14px,1.13vw,18px)/1.5 'Noto Serif',Georgia,serif;letter-spacing:.025em}
+.byline span{color:var(--gold);margin:0 .18em}
 .cue{position:absolute;bottom:4%;left:var(--edge);width:26px;height:68px;z-index:3}
 .cue:before,.cue:after{content:"";position:absolute;left:7px}
 .cue:before{height:100%;width:1px;background:linear-gradient(transparent,#59635f)}
