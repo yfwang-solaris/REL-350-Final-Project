@@ -155,7 +155,10 @@
       if(stopsB.w<=stopsA.x)return ground.rgb;
       if(y<stopsA.y)return texelFetch(paletteTex,ivec2(0,0),0).rgb;
       float k;
-      if(y<stopsA.z){k=saturate((y-stopsA.y)/max(1.,stopsA.z-stopsA.y));return texture(paletteTex,vec2((.5+255.*k)/256.,1./6.)).rgb;}
+      if(y<stopsA.z){k=saturate((y-stopsA.y)/max(1.,stopsA.z-stopsA.y));
+        float u=point.x/view.x;
+        k=clamp(k+sin(k*3.14159265)*(.093*sin(TAU*u-.8)+.033*sin(2.*TAU*u+.1)),0.,1.);
+        return texture(paletteTex,vec2((.5+255.*k)/256.,1./6.)).rgb;}
       if(y<stopsA.w)return texelFetch(paletteTex,ivec2(255,0),0).rgb;
       if(y<stopsB.x){
         k=saturate((y-stopsA.w)/max(1.,stopsB.x-stopsA.w));float u=point.x/view.x;
@@ -163,7 +166,9 @@
         return texture(paletteTex,vec2((.5+255.*k)/256.,.5)).rgb;
       }
       if(y<stopsB.y)return texelFetch(paletteTex,ivec2(255,1),0).rgb;
-      if(y<stopsB.z){k=saturate((y-stopsB.y)/max(1.,stopsB.z-stopsB.y));return texture(paletteTex,vec2((.5+255.*k)/256.,5./6.)).rgb;}
+      if(y<stopsB.z){k=saturate((y-stopsB.y)/max(1.,stopsB.z-stopsB.y));
+        k=clamp(k+sin(k*3.14159265)*.05*sin(TAU*point.x/view.x+.35),0.,1.);
+        return texture(paletteTex,vec2((.5+255.*k)/256.,5./6.)).rgb;}
       return texelFetch(paletteTex,ivec2(255,2),0).rgb;
     }
   `;
@@ -266,12 +271,19 @@
         vec2 target=r.xy+glyphPoint(0,glyphIndex);
         float wave=sin(x*TAU+b*.4+clock.x*.15);
         vec2 loose=r.xy+vec2(x*r.z,(.51+.034*wave+(b-.5)*.026)*r.w);
-        p=mix(loose,target,form);
-        p.y+=sin(c*32.+clock.x*.54)*(.22+2.6*(1.-form));
+        // Align strokes along the current first. Let the two banks of letters
+        // open vertically, without scattering each stroke across the whole line.
+        float alignX=smoothstep(.13,.32,phase.y);
+        float openY=smoothstep(.22,.50,phase.y);
+        float bend=sin((target.x-r.x)/r.z*TAU+clock.x*.15);
+        float thread=r.y+(.51+.034*bend+(b-.5)*.016)*r.w;
+        p.x=mix(loose.x,target.x,alignX)-r.z*.019*alignX*(1.-openY);
+        p.y=mix(mix(loose.y,thread,alignX),target.y,openY);
+        p.y+=sin(c*32.+clock.x*.54)*(.22+1.7*(1.-form));
         p.x+=sin(j*11.+clock.x*.43)*.28;
         dir=safeUnit(vec2(1.,.17*wave*(1.-form)));width=mix(.67,1.18+.36*b,form);
-        len=mix(9.+c*11.,.58+c*.70,form);pigment=mix(vec3(.78,.60,.32),vec3(1.,.9,.67),.47+.48*b);
-        alpha=mix(.50,.93+.06*sin(clock.x*1.5+c*61.),form);
+        len=mix(9.+c*11.,.58+c*.70,smoothstep(.13,.38,phase.y));pigment=mix(vec3(.78,.60,.32),vec3(1.,.9,.67),.47+.48*b);
+        alpha=mix(.15,.93+.06*sin(clock.x*1.5+c*61.),openY);
         float foil=smoothstep(.50,.60,phase.y);
         float twinkle=.13+.28*pow(max(0.,sin(clock.x*1.12+c*61.)),3.);
         alpha=mix(alpha,twinkle*smoothstep(.68,.95,j),foil);
@@ -471,8 +483,9 @@
     const out=new Uint8Array(256*3*4);
     for(let row=0;row<3;row++)for(let i=0;i<256;i++){
       const t=i/255;
-      const a=row===1&&t>=.43?4:row,b=row===1&&t<.43?4:row+1;
-      const weight=row===1?(t<.43?t/.43:(t-.43)/.57):t;
+      const pivot=row===0?.57:.43;
+      const a=row<2&&t>=pivot?4:row,b=row<2&&t<pivot?4:row+1;
+      const weight=row<2?(t<pivot?t/pivot:(t-pivot)/(1-pivot)):t;
       const [L,A,B]=lab[a].map((v,j)=>v+(lab[b][j]-v)*weight);
       const l=(L+.39633778*A+.21580376*B)**3,m=(L-.10556135*A-.06385417*B)**3,s=(L-.08948418*A-1.29148555*B)**3;
       out.set([srgb(4.07674166*l-3.30771159*m+.23096993*s),srgb(-1.268438*l+2.60975740*m-.34131940*s),srgb(-.00419609*l-.70341861*m+1.70761470*s),255].map(Math.round),(row*256+i)*4);

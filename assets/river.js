@@ -27,7 +27,7 @@
   let previousSentencePhase=null,inscriptionOpacity=-1;
   let canvas=$('#flow'),model,renderer,backend='initializing',errorMessage='';
   const plane=document.querySelector('.river-plane');
-  let paintOrigin=0,lastDom=0,nextWater=0,lastSubmit=0,slowSubmits=0;
+  let paintOrigin=0,lastSubmit=0,slowSubmits=0;
   let raf=0,t=0,last=0,y=scrollY,inputY=y,scrollSpeed=0;
   let readyCount=0,lastGesture=-Infinity,layoutTimer=0,building=false,deferred=false,layoutSerial=0;
   let screenWidth=innerWidth,screenHeight=innerHeight;
@@ -48,6 +48,7 @@
       state.wash?.remove();state.wash=null;
       state.loaded=img.naturalWidth>0;state.done=false;state.start=Infinity;
       if(state.loaded&&!reduced.matches){
+        img.style.opacity='0';
         const wash=img.cloneNode(false);wash.removeAttribute('id');wash.alt='';
         wash.setAttribute('aria-hidden','true');wash.className='image-wash loaded';
         wash.style.filter='url(#'+filter.id+')';img.after(wash);state.wash=wash;
@@ -166,6 +167,14 @@
     if(!scrollTimeline&&foil!==inscriptionOpacity){nightWater.style.setProperty('--inscription-opacity',String(foil));inscriptionOpacity=foil;}
     chips.forEach((chip,i)=>{if(chip.hidden!==(i>=f.ledger))chip.hidden=i>=f.ledger;});
     rail.classList.toggle('visible',y+screenHeight*.6>m.fords[0][1]&&y<m.night[1]-screenHeight*.12);
+    if(!m.small&&m.chipY){
+      let top=y+screenHeight*.15;
+      for(let i=0;i<f.ledger&&i<chips.length;i++){
+        const mid=top+m.chipY[i]/2;
+        chips[i].classList.toggle('deep',(mid>m.stops[1]+.45*(m.stops[2]-m.stops[1])&&mid<(m.stops[3]+m.stops[4])*.5)||mid>(m.stops[5]+m.stops[6])*.5);
+        top+=m.chipY[i]+18;
+      }
+    }
     const railY=y+(m.small?12:screenHeight*.21);
     rail.classList.toggle('dark',(railY>(m.stops[1]+m.stops[2])*.5&&railY<(m.stops[3]+m.stops[4])*.5)||railY>(m.stops[5]+m.stops[6])*.5);
     if(delta)lastDirection=Math.sign(delta);
@@ -193,8 +202,8 @@
       sentence.forEach((el,i)=>{
         const phase=clamp((f.sentencePhase-i*.15)/.43),light=Math.sin(phase*Math.PI);
         el.style.opacity=still?'1':String(.22+.78*light);
-        el.style.transform=still?'':'translateX('+((m.small?23:53)*phase).toFixed(2)+'px)';
-        f.glyphBoxes[i][0]+=still?0:(m.small?23:53)*phase;
+        el.style.transform=still?'':'translateX('+((m.small?10:21)*phase).toFixed(2)+'px)';
+        f.glyphBoxes[i][0]+=still?0:(m.small?10:21)*phase;
       });
     }
     for(let i=0;i<m.paragraphs.length;i++){
@@ -272,13 +281,9 @@
       if((previousY-edge)*(y-edge)<=0)impulse(model.w*.75,edge+screenHeight*.62,0,-1,Math.min(model.w*.28,230),1,1);
     }
     const f=makeFrame(dt);f.elapsed=elapsed;currentFrame=f;
-    if(delta||!lastDom||now-lastDom>=1000/60||reduced.matches){
-      updateText(f,delta);lastDom=now;
-    }else if(onscreen(f.ford5)){
-      for(let i=0;i<sentence.length;i++)f.glyphBoxes[i][0]+=(model.small?23:53)*clamp((f.sentencePhase-i*.15)/.43);
-    }
+    updateText(f,delta);
     const key=[Math.round(y),readyCount,reduced.matches].join('/');
-    if((!reduced.matches||key!==priorStaticKey)&&(backend==='layers'||now+.5>=nextWater||reduced.matches||!priorStaticKey)){
+    if(!reduced.matches||key!==priorStaticKey){
       f.settle=reduced.matches?18:0;
       if(backend==='layers'){
         renderer.draw(f);paintCount++;
@@ -293,12 +298,11 @@
         shifted.light=[f.light[0],f.light[1]+pad];
         shifted.impulses=f.impulses.map(r=>[r[0],r[1]+pad,...r.slice(2)]);
         shifted.emissions=f.emissions.map(e=>({...e,y:e.y+pad}));
-        if(renderer.draw(shifted)){
+        if(!renderer.draw(shifted)){wake();return;}
+        {
           const gap=lastSubmit?now-lastSubmit:0;lastSubmit=now;
           if(!f.static&&now-lastGesture<400&&gap>65&&gap<1000)slowSubmits++;
           else slowSubmits=Math.max(0,slowSubmits-1);
-          const budget=delta?1000/90:1000/60;
-          nextWater=now+budget-Math.min(Math.max(0,now-nextWater),budget*.35);
           if(origin!==paintOrigin)canvas.style.transform='translateY('+origin+'px)';
           paintOrigin=origin;paintCount++;
           if(slowSubmits>=15)useLayers(model);
@@ -325,7 +329,12 @@
       if(model&&performance.now()-lastGesture<200){deferred=true;return;}
       installRenderer(m);
       for(const quote of m.quotes){quote.el.replaceChildren(quote.fragments);delete quote.fragments;}
-      model=m;readyCount++;lastDom=0;
+      model=m;readyCount++;
+      // Measure the individual words once. Each one follows the paper beneath it at a crossing.
+      const hidden=chips.map(chip=>chip.hidden);
+      chips.forEach(chip=>chip.hidden=false);
+      m.chipY=chips.map(chip=>chip.offsetHeight);
+      chips.forEach((chip,i)=>chip.hidden=hidden[i]);
       priorStaticKey='';inputY=scrollY;last=0;root.classList.remove('ink-fallback');root.classList.add('simulated');wake();
     }catch(error){errorMessage=String(error);console.error('River layout:',error);if(!model){root.classList.remove('live','simulated');root.classList.add('ink-fallback');}}
     finally{building=false;if(deferred){deferred=false;queueLayout();}}

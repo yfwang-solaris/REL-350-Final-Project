@@ -7,7 +7,7 @@ for(const button of all('[data-image]')){
   const img=button.querySelector('img');
   function ready(){
     button.disabled=!img.naturalWidth;
-    button.setAttribute('aria-label',(button.disabled?'Image pending: ':'Enlarge ')+img.alt);
+    if(img.complete && button.disabled)button.setAttribute('aria-label','Unavailable image. '+img.alt);
     img.classList.toggle('loaded',!button.disabled);
   }
   img.addEventListener('load',ready);img.addEventListener('error',ready);ready();

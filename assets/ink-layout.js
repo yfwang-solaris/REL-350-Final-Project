@@ -168,6 +168,7 @@ window.RiverLayout = (() => {
     const w=innerWidth,h=innerHeight,small=w<=760;
     const reach=$('.earth-stage'),earth=$('.earth-pin'),copy=$('#ford4 .spread');
     copy.style.removeProperty('transform');
+    copy.style.animation='none';
     const finalSection=$('#return'),pin=$('.night-pin');
     reach.classList.toggle('hold',!reduced&&!small&&h>=580&&earth.offsetHeight<=h&&copy.offsetHeight<h*.78);
     finalSection.classList.toggle('hold-night',!reduced&&pin.offsetHeight<=h+2&&h>=640);
@@ -202,7 +203,7 @@ window.RiverLayout = (() => {
       const r=natural(el);
       return [r[0]-4,r[1]-5,r[2]+8,r[3]+10];
     });
-    for(const r of wordBoxes)obstacles.push([r[0]-5,r[1]-5,r[2]+(small?23:53)+10,r[3]+10]);
+    for(const r of wordBoxes)obstacles.push([r[0]-5,r[1]-5,r[2]+(small?10:21)+10,r[3]+10]);
     const fords=all('.ford').map(rect),surface=rect($('.resurface')),strings=rect($('.strings'));
     const quote3=rect($('#ford3 blockquote')),streams=rect($('.streams'));
     streams[1]=Math.min(streams[1],quote3[1]-45);streams[3]=Math.max(104,quote3[1]+quote3[3]*.42-streams[1]);
@@ -210,11 +211,13 @@ window.RiverLayout = (() => {
     const sentenceBottom=Math.max(...wordBoxes.map(r=>r[1]+r[3]));
     const timeBed=[0,sentenceBottom+12,w,clamp(dusk[1]+dusk[3]*.28-sentenceBottom-12,36,small?60:94)];
     const stopY=[0,fords[3][1],fords[3][1]+h*.245,surface[1],surface[1]+surface[3]*.99,dusk[1],dusk[1]+dusk[3]*.83,docH];
-    if(reduced)for(const i of [2,6])stopY[i]=stopY[i-1];
+    // A still page keeps the same painted transitions, with no moving layers.
     const colors=['#f1ece2','#f1ece2','#2b2622','#2b2622','#ece2d0','#ece2d0','#121a27','#121a27'];
     const paperStops=stopY.map((y,i)=>colors[i]+' '+Math.round(y)+'px');
     paperStops.splice(4,0,'#795e45 '+Math.round(stopY[3]+.43*(stopY[4]-stopY[3]))+'px');
+    paperStops.splice(2,0,'#795e45 '+Math.round(stopY[1]+.57*(stopY[2]-stopY[1]))+'px');
     document.body.style.backgroundImage='linear-gradient(to bottom in oklab,'+paperStops.join(',')+')';
+    copy.style.removeProperty("animation");
     const atlas=await makeAtlasAsync({w,docH,obstacles,start:rect($('#top'))[3]*.75,end:night[1]+h*.15});
     return {w,h,docH,small,dpr:Math.min(devicePixelRatio,2),atlas,glyphs,termBoxes,termGuards,wordBoxes,timeBed,quotes,paragraphs,earthTextBottom,
       imageBoxes:all(".mat").map(natural),stops:stopY,hero:rect($('.dawn-art')),fords,strings,streams,earthStage,earthBox:[ebox[0],earthStage[1],ebox[2],ebox[3]],earthHold:eHeld,

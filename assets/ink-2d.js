@@ -429,6 +429,7 @@ function installRiver2D(){
       if(!final&&(phase<=0||phase>=1))return;
       const handoff=final?1-ease(.50,.60,phase):1;
       const blend=final?ease(.77,.997,formation):0;
+      const alignX=ease(.13,.32,phase),openY=ease(.22,.50,phase);
       if(final&&handoff<1){
         const path=new Path2D(),n=g.points.length/2;
         for(let j=0;j<Math.min(48,n);j++){
@@ -451,8 +452,9 @@ function installRiver2D(){
         let x,y;
         if(final){
           const u=fract(q+.055*f.t),sourceX=rect[0]+u*rect[2];
-          x=mix(sourceX,gx,formation);
-          y=mix(rect[1]+rect[3]*(.51+.022*Math.sin(u*TAU-f.t*.31)),gy,formation);
+          x=mix(sourceX,gx,alignX)-rect[2]*.019*alignX*(1-openY);
+          const bend=mix(u,(gx-rect[0])/rect[2],alignX);
+          y=mix(rect[1]+rect[3]*(.51+.022*Math.sin(bend*TAU-f.t*.31)),gy,openY);
         }else{
           const release=1-formation;
           x=gx+(phase<.5?-1:1)*release*(30+q*110);y=gy;

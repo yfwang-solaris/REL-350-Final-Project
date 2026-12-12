@@ -223,7 +223,7 @@ window.RiverLayers=function(plane,initial){
     for(let i=1;i<m.stops.length;i++){
       const band=document.createElement('div');band.className='river-tone';
       Object.assign(band.style,{top:m.stops[i-1]+'px',height:Math.max(0,m.stops[i]-m.stops[i-1]+1)+'px',
-        background:colors[i]===colors[i-1]?colors[i]:'linear-gradient(to bottom in oklab,'+colors[i-1]+','+colors[i]+')'});
+        background:colors[i]===colors[i-1]?colors[i]:'linear-gradient(to bottom in oklab,'+colors[i-1]+(i===2?',#795e45 57%,':i===4?',#795e45 43%,':',')+colors[i]+')'});
       plane.append(band);spine.push(band);
     }
     ambient(m);
